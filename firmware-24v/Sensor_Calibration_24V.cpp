@@ -1,6 +1,7 @@
 // Sensor calibration for Camera Platform V4.8-24V (Arduino Nano, same wiring as the controller).
 // Motors are NEVER driven: all BTS7960 PWM pins are held LOW. Serial Monitor 115200, line ending any.
 //
+// Sensors: AS5600 analog out, burned once to OUTS=1 (10..90%) with AS5600_OTP_Programmer_V1, like V4.8.
 // Step 1 - sensor range (before mounting a sensor, or with the shaft free to turn a full turn):
 //   send R, turn each sensor shaft slowly through two full turns, send M.
 //   Enter the printed MIN/MAX into tiltL/tiltR/pan in Camera_Platform_Controller_V4_8_24V.cpp
@@ -52,7 +53,10 @@ void resetRange() {
 void printRange() {
     for (uint8_t i = 0; i < 3; ++i) {
         Serial.print(NAMES[i]); Serial.print(F("  MIN=")); Serial.print(seenMin[i]);
-        Serial.print(F("  MAX=")); Serial.println(seenMax[i]);
+        Serial.print(F("  MAX=")); Serial.print(seenMax[i]);
+        // AS5600 burned to OUTS=1 gives ~10..90% (V4.8: ~100..950). Near 0/1023 = OUTS=0 (not burned) or a bad wire.
+        if (seenMin[i] < 50 || seenMax[i] > 990) Serial.print(F("  <- NOT 10..90%: AS5600 NOT BURNED (OUTS=1)?"));
+        Serial.println();
     }
     Serial.println(F("Controller: Motor tiltL/tiltR/pan = {..., rawMin, rawMax, ...}"));
 }
